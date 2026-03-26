@@ -1,0 +1,293 @@
+```Bodoque Studios Reloaded - All rights reserved🗣️🔥"
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+<meta charset="UTF-8">
+<title>Juego de Conflictos</title>
+
+<style>
+body {
+    margin: 0;
+    background: black;
+    font-family: Arial;
+    overflow: hidden;
+    color: white;
+}
+
+#game {
+    position: relative;
+    width: 100vw;
+    height: 100vh;
+    background: radial-gradient(circle, #0a0a2a, #000000);
+}
+
+#question {
+    position: absolute;
+    top: 20px;
+    width: 100%;
+    text-align: center;
+    font-size: 22px;
+}
+
+.option {
+    position: absolute;
+    padding: 10px;
+    background: rgba(0,0,0,0.7);
+    border: 1px solid cyan;
+    border-radius: 10px;
+    width: 200px;
+    text-align: center;
+}
+
+#player {
+    position: absolute;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 40px;
+}
+
+#scoreBar {
+    position: absolute;
+    top: 60px;
+    left: 20px;
+    width: 250px;
+    height: 20px;
+    background: #222;
+    border-radius: 10px;
+}
+
+#scoreFill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(to right, red, yellow, green);
+}
+
+#startScreen, #endScreen {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-direction: column;
+    background: rgba(0,0,0,0.9);
+}
+
+#endScreen {
+    display: none;
+    background: red;
+}
+
+#countdown {
+    font-size: 60px;
+}
+</style>
+</head>
+
+<body>
+
+<div id="game">
+
+<div id="startScreen">
+    <h1>Juego de Conflictos</h1>
+    <button onclick="startCountdown()">Iniciar</button>
+
+    <select id="numQuestions">
+        <option value="10">10</option>
+        <option value="15">15</option>
+        <option value="20" selected>20</option>
+    </select>
+
+    <div id="countdown"></div>
+</div>
+
+<div id="question"></div>
+
+<div id="scoreBar">
+    <div id="scoreFill"></div>
+</div>
+
+<div id="player">🧠</div>
+
+<div id="endScreen">
+    <h1>Juego terminado</h1>
+    <p id="scoreFinal"></p>
+    <button onclick="location.reload()">Reiniciar</button>
+</div>
+
+</div>
+
+<script>
+
+// 🔥 MÁS DE 20 PREGUNTAS
+const questions = [
+{ q:"¿Qué es un conflicto intrapersonal?", o:["Problema entre grupos","Conflicto interno contigo mismo","Discusión entre amigos"], c:1 },
+{ q:"¿Cómo mejorar decisiones personales?", o:["Reflexionar","Ignorar","Actuar impulsivamente"], c:0 },
+{ q:"¿Qué es un conflicto interpersonal?", o:["Entre personas","Interno","Entre países"], c:0 },
+{ q:"¿Cómo resolver conflictos con otros?", o:["Dialogar","Gritar","Ignorar"], c:0 },
+{ q:"Conflicto intragrupal significa:", o:["Dentro de un grupo","Entre países","Personal"], c:0 },
+{ q:"Solución intragrupal:", o:["Cooperación","Competencia","Ignorar"], c:0 },
+{ q:"Conflicto intergrupal:", o:["Entre grupos","Personal","Individual"], c:0 },
+{ q:"Empatía sirve para:", o:["Entender a otros","Ignorar","Juzgar"], c:0 },
+{ q:"Trabajo en equipo ayuda a:", o:["Resolver conflictos","Crear problemas","Ignorar"], c:0 },
+{ q:"Negociación sirve para:", o:["Llegar a acuerdos","Pelear","Evitar"], c:0 },
+{ q:"Escuchar activamente permite:", o:["Comprender mejor","Ignorar","Responder sin pensar"], c:0 },
+{ q:"El respeto ayuda a:", o:["Evitar conflictos","Generarlos","Ignorar"], c:0 },
+{ q:"Pensar antes de actuar:", o:["Mejora decisiones","No sirve","Complica todo"], c:0 },
+{ q:"Autoconocimiento ayuda a:", o:["Tomar mejores decisiones","Confundirse","Ignorar"], c:0 },
+{ q:"Control emocional significa:", o:["Manejar tus emociones","Reprimir todo","Explotar"], c:0 },
+{ q:"Conflictos grupales se resuelven con:", o:["Cooperación","Aislamiento","Competencia"], c:0 },
+{ q:"Una discusión sana implica:", o:["Escuchar y dialogar","Gritar","Ignorar"], c:0 },
+{ q:"Evitar conflictos personales:", o:["Autocontrol","Impulsividad","Negación"], c:0 },
+{ q:"Comunicación efectiva es:", o:["Clara y respetuosa","Confusa","Agresiva"], c:0 },
+{ q:"Resolver conflictos implica:", o:["Comunicación","Violencia","Ignorar"], c:0 },
+{ q:"Una emoción mal manejada puede:", o:["Generar conflictos","Resolverlos","No afectar"], c:0 },
+{ q:"La tolerancia ayuda a:", o:["Aceptar diferencias","Ignorar","Molestar"], c:0 },
+{ q:"El diálogo sirve para:", o:["Resolver problemas","Empeorarlos","Ignorar"], c:0 },
+{ q:"Conflictos entre países son:", o:["Intergrupales","Personales","Internos"], c:0 },
+{ q:"La paciencia ayuda a:", o:["Evitar conflictos","Crearlos","Ignorar"], c:0 },
+{ q:"Una buena decisión requiere:", o:["Análisis","Impulsividad","Desinterés"], c:0 },
+{ q:"El enojo mal controlado:", o:["Genera problemas","Ayuda siempre","No importa"], c:0 },
+{ q:"Escuchar opiniones distintas:", o:["Enriquece","Molesta","No sirve"], c:0 },
+{ q:"Resolver conflictos requiere:", o:["Empatía","Violencia","Indiferencia"], c:0 },
+{ q:"La cooperación implica:", o:["Trabajar juntos","Competir","Ignorar"], c:0 }
+];
+
+// VARIABLES
+let current = 0;
+let correctAnswers = 0;
+let totalQuestions = 10;
+let optionsFalling = [];
+let canAnswer = true;
+let gameQuestions = [];
+
+const questionEl = document.getElementById("question");
+const player = document.getElementById("player");
+const scoreFill = document.getElementById("scoreFill");
+const startScreen = document.getElementById("startScreen");
+const endScreen = document.getElementById("endScreen");
+const countdownEl = document.getElementById("countdown");
+
+// MEZCLAR
+function shuffle(arr){
+    return arr.sort(()=>Math.random()-0.5);
+}
+
+// INICIO
+function startCountdown(){
+    totalQuestions = parseInt(document.getElementById("numQuestions").value);
+
+    // 🔀 preguntas aleatorias SIN repetir
+    gameQuestions = shuffle([...questions]).slice(0,totalQuestions);
+
+    let t = 3;
+    countdownEl.textContent = t;
+
+    let timer = setInterval(()=>{
+        t--;
+        countdownEl.textContent = t;
+
+        if(t<=0){
+            clearInterval(timer);
+            startScreen.style.display="none";
+            loadQuestion();
+            update();
+        }
+    },1000);
+}
+
+// CARGAR PREGUNTA
+function loadQuestion(){
+
+    if(current >= gameQuestions.length){
+        endGame();
+        return;
+    }
+
+    let q = gameQuestions[current];
+    questionEl.textContent = q.q;
+
+    optionsFalling.forEach(o=>o.el.remove());
+    optionsFalling=[];
+
+    let positions=[20,40,60];
+    let opts = shuffle([...q.o]);
+
+    opts.forEach((text,i)=>{
+        let div=document.createElement("div");
+        div.className="option";
+        div.textContent=text;
+        div.style.left=positions[i]+"%";
+        div.style.top="100px";
+
+        document.getElementById("game").appendChild(div);
+
+        optionsFalling.push({
+            el:div,
+            correct:text===q.o[q.c],
+            y:100
+        });
+    });
+
+    canAnswer = true;
+}
+
+// UPDATE
+function update(){
+    requestAnimationFrame(update);
+
+    optionsFalling.forEach(opt=>{
+        opt.y += 2;
+        opt.el.style.top = opt.y+"px";
+
+        let p = player.getBoundingClientRect();
+        let o = opt.el.getBoundingClientRect();
+
+        if(
+            canAnswer &&
+            o.bottom > p.top &&
+            o.left < p.right &&
+            o.right > p.left
+        ){
+            canAnswer = false;
+
+            if(opt.correct){
+                correctAnswers++;
+            }
+
+            setTimeout(()=>{
+                current++;
+                loadQuestion();
+            },300);
+        }
+    });
+
+    scoreFill.style.width = (correctAnswers/totalQuestions)*100+"%";
+}
+
+// FINAL
+function endGame(){
+    endScreen.style.display="flex";
+    document.getElementById("scoreFinal").textContent =
+        "Aciertos: "+correctAnswers+" / "+totalQuestions;
+}
+
+// MOVIMIENTO
+document.addEventListener("keydown",e=>{
+    let left = player.offsetLeft;
+
+    if(e.key==="ArrowLeft"){
+        player.style.left = (left-30)+"px";
+    }
+    if(e.key==="ArrowRight"){
+        player.style.left = (left+30)+"px";
+    }
+});
+
+</script>
+
+</body>
+</html>
+```
